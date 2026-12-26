@@ -1,0 +1,48 @@
+name: Update Live Feed and Deploy Pages
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/update-feed.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ssv-runway-watch
+        run: pip install -e .
+      - name: Collect live Mainnet snapshot and render site
+        run: ssv-runway-watch snapshot --out docs/feed.json --prom-out docs/metrics.prom --site-dir docs --cross-check 8
+      - name: Verify generated artifacts
+        run: |
+          test -s docs/feed.json
+          test -s docs/metrics.prom
+          test -s docs/index.html
+          python3 -c "import json; d=json.load(open('docs/feed.json')); assert d['networkStats']['totalActiveClusters'] > 0; assert d['networkStats']['activeOperators'] > 0; print('Verified block', d['sources']['blockNumber'], 'crossChecks', d['summary']['crossChecksPassed'])"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

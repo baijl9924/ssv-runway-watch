@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssv-runway-watch"
+version = "0.1.0"
+description = "Zero-dependency SSV Network dual-rail (ETH and legacy SSV) cluster runway monitor, DIP-62 fee simulator, operator risk auditor, CLI, Prometheus exporter, and live JSON feed."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "baijl9924" }]
+keywords = ["ssv", "ssv-network", "ethereum", "dvt", "validators", "prometheus", "monitoring"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Monitoring",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+ssv-runway-watch = "ssv_runway_watch.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/baijl9924/ssv-runway-watch"
+Dashboard = "https://baijl9924.github.io/ssv-runway-watch/"
+Issues = "https://github.com/baijl9924/ssv-runway-watch/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
